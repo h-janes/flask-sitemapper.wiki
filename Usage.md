@@ -1,0 +1,143 @@
+The main feature of this extension is the `Sitemapper` class, which creates and manages a single sitemap (or sitemap index). If you want to have multiple sitemaps in your project, you must create a `Sitemapper` instance for each.
+
+# Initialising
+The sitemapper must be initialised with the app instance as shown below.
+
+By default, HTTPS will be used for all URLs in the sitemap. To change this, specify `https=False` when creating the `Sitemapper` instance.
+
+## Recommended Method
+```python
+import flask
+from flask_sitemapper import Sitemapper
+
+# create sitemapper instance
+sitemapper = Sitemapper()
+
+# create app
+app = flask.Flask("test_app")
+
+# initialise with app
+sitemapper.init_app(app)
+```
+
+## Alternative Method
+```python
+import flask
+from flask_sitemapper import Sitemapper
+
+# create app
+app = flask.Flask("test_app")
+
+# create instance and initialise with app
+sitemapper = Sitemapper(app)
+```
+
+# Adding URLs to the Sitemap
+Decorators are added to route functions to include their URLs in the sitemap. These must be included above the Flask decorators.
+```python
+# Define the homepage route and include it in the sitemap
+@sitemapper.include()
+@app.route("/")
+def r_home():
+    return flask.render_template("index.html")
+```
+## Additional Arguments
+You can pass optional arguments to the decorator to include additional information in the sitemap. Valid arguments are listed below, as defined by the [sitemap protocol](https://www.sitemaps.org/protocol.html): 
+
+* `lastmod` - The date on which this page was last modified as a string in [W3C datetime](https://www.w3.org/TR/NOTE-datetime) format (e.g. YYYY-MM-DD).
+
+* `changefreq` - How frequently the page is likely to change. Acceptable values are:
+
+    * always
+    * hourly
+    * daily
+    * weekly
+    * monthly
+    * yearly
+    * never
+
+* `priority` - The priority of this URL relative to other URLs on your site as a string, float, or integer. Valid values range from 0.0 to 1.0
+
+```python
+@sitemapper.include(
+    lastmod = "2022-02-08",
+    changefreq = "monthly",
+    priority = 1.0,
+)
+@app.route("/about")
+def r_about():
+    return flask.render_template("about.html")
+```
+
+## Notes
+For routes where multiple URL paths are defined, the sitemap will only include the last path.
+```python
+@sitemapper.include()
+@app.route("/shop")  # This won't be included
+@app.route("/buy")  # This won't be included
+@app.route("/store")  # This will be included
+def r_store():
+    return "<h1>Store Page</h1>"
+```
+
+# Generating and Serving the Sitemap
+To serve your sitemap, you must define a route function that returns `sitemapper.generate()`. Your sitemap will then be available at the URL(s) you specify.
+
+This route should be defined after all routes that are included in the sitemap.
+```python
+@app.route("/sitemap.xml")
+def r_sitemap():
+    return sitemapper.generate()
+```
+
+## Using GZIP
+You can serve your sitemap with GZIP compression by specifying this when calling the `generate` method. By default, GZIP will not be used.
+```python
+@app.route("/sitemap.xml")
+def r_sitemap():
+    return sitemapper.generate(gzip=True)
+```
+
+The sitemap will only be gzipped if the client accepts GZIP encoding. GZIP will also not be used if the response already has a `Content-Encoding` header, to avoid conflicts with other compression/encoding that you may be using.
+
+# Using With Flask blueprints
+* Create your `Sitemapper` instance(s) in a separate file or otherwise avoiding circular imports.
+
+* Import and use the instance(s) in your blueprints.
+
+* Import the instance(s) when creating your flask app and initialise with `sitemapper.init_app(app)` ***after*** registering your blueprints.
+
+Alternatively, you could define a separate sitemapper inside each blueprint, and use a sitemap index to collate these.
+
+You can also add Flask endpoints to the sitemap by using their endpoint name as shown below. Arguments can still be given after the endpoint name. This is not recommended, but may be helpful for some complex projects.
+```python
+sitemapper.add_endpoint("r_contact", lastmod="2022-02-09")
+```
+
+# Sitemap Indexes
+Sitemap indexes are sitemaps that list other sitemaps. These are used if a single sitemap would be too large, or sometimes for organizational purposes. You can create a master sitemapper, which generates a sitemap index, by specifying `master=True` when creating the instance.
+
+Note that sitemap indexes have a different syntax to regular sitemaps, so it is important to provide this argument.
+```python
+master_sitemapper = Sitemapper(app, master=True)
+```
+
+You can then decorate your sitemap route functions to add them to the sitemap index.
+```python
+@master_sitemapper.include()
+@app.route("/some_sitemap.xml")
+def r_some_sitemap():
+    return some_sitemapper.generate()
+```
+
+Or add them with `add_endpoint`
+```python
+@master_sitemapper.add_endpoint("r_some_sitemap")
+```
+
+Then create the route for the sitemap index.
+```python
+@app.route("/sitemap.xml")
+def r_sitemap_index():
+    return master_sitemapper.generate()
+```
