@@ -101,10 +101,9 @@ def r_sitemap():
 The sitemap will only be gzipped if the client accepts GZIP encoding. GZIP will also not be used if the response already has a `Content-Encoding` header, to avoid conflicts with other compression/encoding that you may be using.
 
 # Using With Flask blueprints
+To use this extension with blueprints:
 * Create your `Sitemapper` instance(s) in a separate file or otherwise avoiding circular imports.
-
 * Import and use the instance(s) in your blueprints.
-
 * Import the instance(s) when creating your flask app and initialise with `sitemapper.init_app(app)` ***after*** registering your blueprints.
 
 Alternatively, you could define a separate sitemapper inside each blueprint, and use a sitemap index to collate these.
