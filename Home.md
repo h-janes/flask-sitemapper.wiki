@@ -1,3 +1,5 @@
+👷 **WIKI IS UNDER CONSTRUCTION**
+
 Flask Sitemapper is a Python 3 package that generates XML sitemaps for Flask applications. This allows you to create fully functional sitemaps and sitemap indexes for your Flask projects with minimal code.
 
 # Features
