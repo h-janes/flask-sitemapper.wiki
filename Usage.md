@@ -46,7 +46,7 @@ You can pass optional arguments to the decorator to include additional informati
 
 * `lastmod` - The date on which this page was last modified as a string in [W3C datetime](https://www.w3.org/TR/NOTE-datetime) format (e.g. YYYY-MM-DD), or as a Python datetime object.
 
-* `changefreq` - How frequently the page is likely to change. Acceptable values are:
+* `changefreq` - How frequently the page is likely to change as a string. Acceptable values are:
 
     * always
     * hourly
