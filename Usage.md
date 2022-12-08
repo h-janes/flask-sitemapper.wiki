@@ -77,7 +77,7 @@ def r_user(user_id):
     return f"<h1>User #{user_id}</h1>"
 ```
 
-To add dynamic routes to your sitemap, you must provide the `url_variables` argument to the `include` decorator. This argument is a dictionary where the keys are the name(s) of your url variable(s) for that route, and the values are lists of values for the url variables. Other arguments, like `lastmod` can still be provided.
+To add dynamic routes to your sitemap, you must provide the `url_variables` argument to the `include` decorator. This argument is a dictionary where the keys are the name(s) of your URL variable(s) for that route, and the values are lists of values for the URL variables. Other arguments like `lastmod` can still be provided.
 ```python
 @sitemapper.include(url_variables={"user_id": [1, 2, 3]})
 @app.route("/user/<int:user_id>")
@@ -85,7 +85,7 @@ def r_user(user_id):
     return f"<h1>User #{user_id}</h1>"
 ```
 
-Here is an example for a route with multiple url variables, and the sitemap that this would generate:
+Here is an example for a route with multiple URL variables and the sitemap that it would generate:
 ```python
 @sitemapper.include(url_variables={"user_id": [1, 2, 3], "post_id": [4, 5, 5]})
 @app.route("/post/<int:user_id>_<int:post_id>")
