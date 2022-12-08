@@ -70,7 +70,7 @@ def r_about():
 ```
 
 ## Dynamic Routes - **COMING IN NEXT RELEASE**
-Flask Sitemapper can be used with dynamic flask routes, such as:
+Flask Sitemapper can be used with dynamic Flask routes, such as:
 ```python
 @app.route("/user/<int:user_id>")
 def r_user(user_id):
