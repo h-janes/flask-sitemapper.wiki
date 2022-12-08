@@ -69,6 +69,44 @@ def r_about():
     return flask.render_template("about.html")
 ```
 
+## Dynamic Routes - **COMING IN NEXT RELEASE**
+Flask Sitemapper can be used with dynamic flask routes, such as:
+```python
+@app.route("/user/<int:user_id>")
+def r_user(user_id):
+    return f"<h1>User #{user_id}</h1>"
+```
+
+To add dynamic routes to your sitemap, you must provide the `url_variables` argument to the `include` decorator. This argument is a dictionary where the keys are the name(s) of your url variable(s) for that route, and the values are lists of values for the url variables. Other arguments, like `lastmod` can still be provided.
+```python
+@sitemapper.include(url_variables={"user_id": [1, 2, 3]})
+@app.route("/user/<int:user_id>")
+def r_user(user_id):
+    return f"<h1>User #{user_id}</h1>"
+```
+
+Here is an example for a route with multiple url variables, and the sitemap that this would generate:
+```python
+@sitemapper.include(url_variables={"user_id": [1, 2, 3], "post_id": [4, 5, 5]})
+@app.route("/post/<int:user_id>_<int:post_id>")
+def r_post(user_id, post_id):
+    return f"<h1>Post #{post_id} by user #{user_id}</h1>"
+```
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://localhost/post/1_4</loc>
+  </url>
+  <url>
+    <loc>https://localhost/post/2_5</loc>
+  </url>
+  <url>
+    <loc>https://localhost/post/3_5</loc>
+  </url>
+</urlset>
+```
+
 ## Notes
 For routes where multiple URL paths are defined, the sitemap will only include the last path.
 ```python
