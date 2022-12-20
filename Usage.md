@@ -69,7 +69,7 @@ def r_about():
     return flask.render_template("about.html")
 ```
 
-## Dynamic Routes - **COMING IN NEXT RELEASE**
+## Dynamic Routes
 Flask Sitemapper can be used with dynamic Flask routes, such as:
 ```python
 @app.route("/user/<int:user_id>")
