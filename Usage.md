@@ -79,7 +79,7 @@ def r_user(user_id):
 
 To add dynamic routes to your sitemap, you must provide the `url_variables` argument to the `include` decorator. This argument is a dictionary where the keys are the name(s) of your URL variable(s) for that route, and the values are lists of values for the URL variables. Other arguments like `lastmod` can still be provided.
 ```python
-@sitemapper.include(url_variables={"user_id": [1, 2, 3]})
+@sitemapper.include(url_variables={"user_id": [1, 2, 3]}, lastmod="2023-09-09")
 @app.route("/user/<int:user_id>")
 def r_user(user_id):
     return f"<h1>User #{user_id}</h1>"
@@ -106,6 +106,19 @@ def r_post(user_id, post_id):
   </url>
 </urlset>
 ```
+
+lastmod, changefreq, and priority arguments can be set as normal or can be set differently per URL variable by providing a list as shown below.
+```python
+# setting lastmod for all 
+@sitemapper.include(
+  url_variables={"user_id": [1, 2, 3]},
+  lastmod=["2023-09-09", "2023-08-14", "2022-01-20"],
+)
+@app.route("/user/<int:user_id>")
+def r_user(user_id):
+    return f"<h1>User #{user_id}</h1>"
+```
+
 
 ## Notes
 For routes where multiple URL paths are defined, the sitemap will only include the last path.
