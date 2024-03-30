@@ -119,6 +119,18 @@ def r_user(user_id):
     return f"<h1>User #{user_id}</h1>"
 ```
 
+**BETA** You can also use a `Callable` to generate the `dict` of `url_variables` upon each request to the sitemap page. If you provide a `Callable`, it must return a `dict` of the same format as above. The callable will be run upon every request, within the app context. Example below:
+```python
+def generate_user_ids():
+    # example - gets all user ids from an SQLAlchemy model `User`
+    users = User.query.all()
+    return {"user_id": [usr.id for usr in users]}
+
+@sitemapper.include(url_variables=generate_user_ids)
+@app.route("/user/<int:user_id>")
+def r_user(user_id):
+    return f"<h1>User #{user_id}</h1>"
+```
 
 ## Notes
 For routes where multiple URL paths are defined, the sitemap will only include the last path.
