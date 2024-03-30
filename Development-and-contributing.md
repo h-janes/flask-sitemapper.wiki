@@ -1,7 +1,7 @@
 Thank you for contributing to the project! All issues and pull requests are highly appreciated.
 
 # Development Requirements
-* [Python](https://www.python.org) 3.7 or later
+* [Python](https://www.python.org) 3.8 or later
 * [Poetry](https://python-poetry.org) for package management and building
 
 The following Python libraries will be installed automatically to a virtual environment by poetry during setup.
